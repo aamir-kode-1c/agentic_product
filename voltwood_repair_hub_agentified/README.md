@@ -1,76 +1,398 @@
-# Voltwood Repair Hub, agentified
+# Voltwood Repair Hub
 
-A unique repair-first agentified website for diagnosing household faults, comparing services, reserving repair tools and booking or cancelling demo appointments.
+Voltwood Repair Hub is an agentified repair and reuse website built for the worldwide agentic web. It combines a usable household-repair interface with an embedded AI assistant that can diagnose common symptoms safely, compare repair services, reserve repair tools, and manage demo appointments.
 
-Run from the repository root:
+The project demonstrates:
 
-```shell
-node skills/agentify-website/scripts/serve_site.mjs examples/voltwood_repair_hub_agentified --port 8084 --open-as 127.0.0.1
+- grounded agent responses from the site's own data;
+- browser-based site actions rather than a separate application backend;
+- reversible and irreversible actions;
+- visitor consent before appointments and cancellations;
+- BYOK LLM setup with Otari;
+- an open, static agent manifest and network;
+- browser conformance and scripted agent tests.
+
+## Demo video
+
+Watch the 21-second project walkthrough:
+
+- [MP4 demo](./assets/voltwood_repair_hub_demo.mp4)
+- [WebM demo](./assets/voltwood_repair_hub_demo.webm)
+
+The walkthrough shows the Voltwood overview, safe repair diagnosis, repair services, demo booking, and embedded assistant setup.
+
+This is a demonstration project. It does not provide real technical advice, real repairs, payment, or permanent booking storage.
+
+## Features
+
+### Repair diagnostics
+
+Visitors can select:
+
+- washing machine;
+- dishwasher;
+- refrigerator;
+- small appliance;
+- symptom;
+- urgency.
+
+The assistant provides a safety warning and a short, non-invasive checklist. It recommends a supported service but does not claim to identify or repair the exact fault remotely.
+
+### Repair services
+
+The page offers:
+
+- appliance diagnostic;
+- cooling and refrigeration diagnostic;
+- electrical safety check.
+
+The catalog includes prices, durations, categories, specialties, and descriptions.
+
+### Tool library
+
+Visitors can reserve two demo tool kits:
+
+- digital multimeter kit;
+- washing-machine diagnostic kit.
+
+Tool reservations are reversible in the page data and do not collect customer details.
+
+### Appointment booking
+
+The assistant or the page can create a demo diagnostic booking with:
+
+- service;
+- date;
+- time;
+- customer name;
+- phone number;
+- problem summary.
+
+Appointments require confirmation before they run. Booking data stays only in page memory.
+
+### Booking management
+
+Visitors can:
+
+- look up a booking by code and last name;
+- cancel a confirmed booking;
+- confirm cancellations in the runtime dialog.
+
+Page refresh clears new bookings and tool loans.
+
+### Agent network
+
+The network has two agents:
+
+- `repair_hub_assistant` — front agent for visitor requests;
+- `repair_diagnostic_specialist` — specialist for safe diagnostics.
+
+The assistant exposes these page tools:
+
+| Tool | Effect | Purpose |
+|---|---|---|
+| `website_get_repair_hub_state` | Read | Catalog, availability, bookings, loans and page facts |
+| `website_run_diagnostic` | Read | Grounded symptom checklist |
+| `website_reserve_tool` | Write | Reserve a demo tool |
+| `website_book_diagnostic` | Irreversible | Book a diagnostic |
+| `website_look_up_booking` | Read | Find a booking |
+| `website_cancel_booking` | Irreversible | Cancel a booking |
+
+## Project structure
+
+```text
+voltwood_repair_hub_agentified/
+├── index.html
+├── styles.css
+├── favicon.svg
+├── chat-follow.js
+├── site.js
+├── site-actions.js
+├── js/
+│   └── app.js
+├── runtime/
+├── bridge/
+├── tests/
+│   └── repair.test.mjs
+├── voltwood_repair_hub.hocon
+├── voltwood_repair_hub.network.json
+├── agent-manifest.json
+├── agent-mcp.json
+├── links.json
+└── .well-known/
 ```
 
-Open `http://127.0.0.1:8084/`.
+Key files:
 
-## Try it
+- `index.html` — page structure and Voltwood Otari setup card;
+- `js/app.js` — catalog, diagnostics, availability, and in-memory state;
+- `site-actions.js` — exposes page operations to the agent runtime;
+- `site.js` — mounts the assistant and defines confirmation dialogs;
+- `voltwood_repair_hub.hocon` — agent network source of truth;
+- `voltwood_repair_hub.network.json` — generated network;
+- `agent-manifest.json` — discovery, LLM, deployment, and action metadata;
+- `runtime/` — browser agent runtime;
+- `tests/repair.test.mjs` — focused Node tests.
 
-1. Use **Diagnose** to select an appliance and symptom.
-2. Review the safe checklist and recommended repair service.
-3. Choose a service, date and time in **Book**.
-4. Enter your name and phone to create a demo booking code.
-5. Use **My booking** to look up or cancel the booking.
-6. Open **Ask the Hub**, add an Otari or compatible BYOK key in AI model settings, and try the sample questions.
+## Requirements
 
-The assistant also shows an **Connect an Otari account** card:
+- Node.js 22 or newer;
+- a modern browser;
+- an Otari API key for real model calls;
+- no frontend build step.
 
-- **Connect with Otari** starts Otari sign-in when the page is opened directly over HTTPS or on localhost.
-- **Enter API key** reveals a dedicated API-key field. Paste the key from the Otari dashboard; the page fills the Otari region URL and `openai/gpt-oss-120b`, saves the setup in this browser, and starts the assistant.
+The demo uses plain HTML, CSS, and JavaScript modules.
 
-## Agent behavior
+## Run locally
 
-The network has one front agent and one repair diagnostic specialist.
+From the repository root:
 
-It can:
+```shell
+node skills/agentify-website/scripts/serve_site.mjs \
+  examples/voltwood_repair_hub_agentified \
+  --port 8084 \
+  --open-as 127.0.0.1
+```
 
-- answer from the live page catalog and availability;
-- produce a grounded, safety-first checklist;
-- reserve a tool for an available date;
-- book a diagnostic after a visitor confirms the real service, date, time and fee;
-- look up a booking;
-- cancel a booking after visitor confirmation.
+Open:
 
-It refuses unsupported work such as emergency electrical jobs, gas appliance repair, refrigerant handling and in-home data recovery.
+```text
+http://127.0.0.1:8084/
+```
 
-Appointments, bookings and tool loans stay in page memory and clear on refresh. No payment or real reservation is made.
+Do not open `index.html` using `file://`. JavaScript modules and runtime fetches require an HTTP server.
 
-## Network
+## Configure Otari
 
-- Network name: `voltwood_repair_hub`
-- Front agent: `repair_hub_assistant`
-- Specialist: `repair_diagnostic_specialist`
-- Local network URL: `http://127.0.0.1:8084/voltwood_repair_hub`
+Voltwood defaults to the EU Otari gateway:
 
-The visitor's messages and page data are sent to the provider they select. No provider key is shared with the site owner.
+- Provider: Otari
+- Router: `https://eu.api.otari.ai/api/v1`
+- Model: `openai/gpt-oss-120b`
 
-## Build and test
+The API key is never stored in this repository or the manifest.
+
+### Enter an API key from the GUI
+
+1. Open Voltwood.
+2. Find **Connect an Otari account**.
+3. Select **Enter API key**.
+4. Paste the API key from the Otari dashboard.
+5. Select **Save and start with Otari**.
+
+The key is saved in browser-local BYOK storage and sent only to the configured Otari API.
+
+You can also configure the runtime through **AI model settings**:
+
+- API key;
+- Provider URL;
+- Model;
+- Setup name.
+
+For the manual endpoint shown in the Otari dashboard:
+
+```shell
+curl 'https://eu.api.otari.ai/api/v1/chat/completions' \
+  -H "Authorization: Bearer $OTARI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"openai/gpt-oss-120b","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+Use an EU API key with the EU gateway. Using a key and gateway from different regions can return an authentication or region error.
+
+### Delete the key
+
+In **AI model settings**, use:
+
+- **Delete setup** for the saved profile, or
+- your browser's site-data controls to remove all browser storage.
+
+Do not paste an API key into chat messages or source files.
+
+## Use the page
+
+1. Select an appliance and symptom.
+2. Review the suggested safety checklist.
+3. Compare repair services.
+4. Select a date and time.
+5. Enter a name and phone number.
+6. Confirm the booking dialog.
+7. Look up or cancel the booking using its code and last name.
+
+Example assistant prompts:
+
+- “My washing machine is leaking. What should I check safely?”
+- “Compare the appliance and cooling repair services.”
+- “Reserve the washing machine diagnostic kit for the first available date.”
+- “Book an appliance diagnostic next Thursday at 11:30.”
+- “What services does Voltwood not support?”
+
+## Build and check the network
 
 Rebuild after changing the HOCON or manifest:
 
 ```shell
-node skills/agentify-website/scripts/build_network.mjs examples/voltwood_repair_hub_agentified/voltwood_repair_hub.hocon --manifest examples/voltwood_repair_hub_agentified/agent-manifest.json
-node skills/agentify-website/scripts/build_network.mjs examples/voltwood_repair_hub_agentified/voltwood_repair_hub.hocon --manifest examples/voltwood_repair_hub_agentified/agent-manifest.json --check
+node skills/agentify-website/scripts/build_network.mjs \
+  examples/voltwood_repair_hub_agentified/voltwood_repair_hub.hocon \
+  --manifest examples/voltwood_repair_hub_agentified/agent-manifest.json
+```
+
+Check for generated-file drift:
+
+```shell
+node skills/agentify-website/scripts/build_network.mjs \
+  examples/voltwood_repair_hub_agentified/voltwood_repair_hub.hocon \
+  --manifest examples/voltwood_repair_hub_agentified/agent-manifest.json \
+  --check
+```
+
+Do not edit generated network or discovery files directly. Change `.hocon` or `agent-manifest.json`, then rebuild.
+
+## Tests
+
+Run the Voltwood test suite:
+
+```shell
 node --test "examples/voltwood_repair_hub_agentified/tests/*.test.mjs"
 ```
 
-## Files
+The tests cover:
 
-- `index.html` — repair service, diagnostic and booking interface
-- `styles.css` — responsive Voltwood visual system
-- `js/app.js` — catalog, diagnostic rules, booking state and page operations
-- `site-actions.js` — maps the page operations to `website_*` tools
-- `site.js` — mounts the runtime and defines irreversible-action dialogs
-- `voltwood_repair_hub.hocon` — agent network source
-- `voltwood_repair_hub.network.json` — generated network
-- `agent-manifest.json` and `links.json` — discovery and linking metadata
-- `runtime/` — browser runtime
-- `tests/` — Node test suite
+- safe diagnostic checklists;
+- grounded service recommendations;
+- availability and stale-version checks;
+- demo booking, lookup, and cancellation;
+- tool reservation;
+- confirmation dialog labels;
+- network and manifest consistency;
+- action registration.
 
-Replace demo data and storage with approved repair inventory and a backend before accepting real bookings.
+The tests use no real LLM provider.
+
+## Browser conformance
+
+Use the repository conformance checker with a local page:
+
+```shell
+node conformance/check_site.mjs \
+  http://127.0.0.1:8084/ \
+  --local-site \
+  --scripted-only \
+  --timeout 60000
+```
+
+Provide a Chrome or Chromium executable if the environment does not find one:
+
+```shell
+node conformance/check_site.mjs \
+  http://127.0.0.1:8084/ \
+  --local-site \
+  --scripted-only \
+  --timeout 60000 \
+  --chrome /path/to/chrome
+```
+
+`--scripted-only` verifies page wiring and runtime behavior without calling a real model. A real-provider test requires a live key and normal key setup.
+
+## GitHub Codespaces
+
+When served inside Codespaces, set port 8084 to public:
+
+```shell
+gh codespace ports visibility 8084:public \
+  -c <codespace-name>
+```
+
+Then open the HTTPS forwarded URL, for example:
+
+```text
+https://<codespace-name>-8084.app.github.dev/
+```
+
+Codespaces forwarding is temporary and the public port requires a GitHub Codespaces warning-page acknowledgement.
+
+## Static hosting
+
+Voltwood is a static bundle. Host the complete folder on HTTPS static hosting.
+
+The published host must serve:
+
+- `agent-manifest.json`;
+- `voltwood_repair_hub.network.json`;
+- `links.json`;
+- `agent-mcp.json`;
+- `.well-known/nsdeploy.json`;
+- `.well-known/nsdeploy-agent.json`;
+- `runtime/sandbox-worker.js`.
+
+Set `Access-Control-Allow-Origin: *` on public manifest, network, links, discovery, and MCP JSON files. Set this CSP for the sandbox worker:
+
+```text
+default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+```
+
+Do not publish an API key in the hosted files.
+
+## State and privacy
+
+Voltwood keeps demo state in browser memory:
+
+- appointments;
+- tool loans;
+- booking codes;
+- customer names and phone numbers.
+
+Refreshing clears demo records. The application does not:
+
+- send customer details to a payment provider;
+- place real appointments;
+- store data in a database;
+- call a real repair company;
+- collect payment.
+
+Visitor chat and page data read by the runtime are sent to the selected LLM provider. The API key remains in browser storage and is sent only to the configured provider.
+
+## Safety boundaries
+
+The assistant must not present itself as a definitive remote diagnosis or suggest unsafe invasive work.
+
+The demo does not support:
+
+- emergency electrical work;
+- gas appliance repair;
+- refrigerant handling;
+- in-home data recovery;
+- guaranteed same-hour arrival.
+
+Visitors should stop and contact emergency services for fire, smoke, flooding near electrical systems, exposed wiring, or immediate danger.
+
+## Known limitations
+
+- static demo with no persistent backend;
+- in-memory customer data;
+- no real technician dispatch;
+- no real payment or inventory system;
+- no weather or parts inventory integration;
+- no durable booking cancellation tracking;
+- LLM availability and model support depend on the selected Otari region and API key.
+
+## Production work required
+
+Before real use, add:
+
+- authenticated backend APIs;
+- a secure database;
+- encrypted customer storage;
+- real technician scheduling;
+- payment integration;
+- real tool inventory;
+- SMS or email confirmation;
+- cancellation and refund rules;
+- technician vetting and license checks;
+- audit logs;
+- monitoring and rate limits;
+- regional privacy and data-retention policies.
+
+## License
+
+See the runtime license in [runtime/LICENSE.txt](./runtime/LICENSE.txt). Use and distribute project assets according to the license and any asset-specific licenses.
