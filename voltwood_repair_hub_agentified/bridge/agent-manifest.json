@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "voltwood_repair_hub"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
