@@ -1,0 +1,74 @@
+{
+  "brand": "PermitPilot",
+  "networks": [
+    {
+      "name": "permitpilot",
+      "front_man": "permitpilot_assistant",
+      "hocon": "./permitpilot.network.json",
+      "description": "Create source-linked, conditional planning checklists for small-business projects in the Netherlands, with municipality-specific checks.",
+      "tags": ["agentified-website", "civic-tech", "small-business", "permit-planning"],
+      "sample_queries": [
+        "I'm opening a retail shop in Utrecht. What should I verify before signing a lease?",
+        "I'm renovating a business location in Amsterdam. Which official location checks should I run?",
+        "I'm opening a terrace in Rotterdam. What local rules should I check?",
+        "I'm opening a cafe in Eindhoven and plan to serve alcohol. Build a checklist.",
+        "Draft an email to the municipality in Utrecht asking about my cafe's terrace and alcohol plans.",
+        "Explain this Dutch municipality notice in plain English and link the official terms.",
+        "Save a checklist for my professional services business in Leiden."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://eu.api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://eu.api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No partner sites are linked."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "permitpilot",
+    "front_man": "permitpilot_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#136b68" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "permitpilot",
+        "front_man": "permitpilot_assistant",
+        "aliases": ["permitpilot", "permitpilot_assistant"],
+        "url": "permitpilot"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_permit_guidance",
+      "build_project_plan",
+      "draft_municipality_email",
+      "save_project_plan",
+      "get_saved_project_plans",
+      "remove_saved_project_plan"
+    ]
+  }
+}

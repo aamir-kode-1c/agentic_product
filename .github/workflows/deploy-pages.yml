@@ -1,4 +1,4 @@
-name: Deploy Voltwood to GitHub Pages
+name: Deploy Agentic Products to GitHub Pages
 
 on:
   push:
@@ -25,6 +25,9 @@ jobs:
       - name: Run Voltwood tests
         run: node --test "voltwood_repair_hub_agentified/tests/*.test.mjs"
 
+      - name: Run PermitPilot tests
+        run: node --test "permitpilot_agentified/tests/*.test.mjs"
+
   deploy:
     needs: test
     environment:
@@ -40,10 +43,16 @@ jobs:
         with:
           enablement: true
 
+      - name: Assemble static products
+        run: |
+          mkdir -p _site/permitpilot_agentified
+          cp -R voltwood_repair_hub_agentified/. _site/
+          cp -R permitpilot_agentified/. _site/permitpilot_agentified/
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: voltwood_repair_hub_agentified
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

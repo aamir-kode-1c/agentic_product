@@ -5,10 +5,11 @@
       "name": "voltwood_repair_hub",
       "front_man": "repair_hub_assistant",
       "hocon": "./voltwood_repair_hub.network.json",
-      "description": "Diagnose common faults, compare repair services, reserve tools and book or cancel repair appointments.",
+      "description": "Diagnose faults, compare user-provided repair and replacement costs, reserve tools and manage repair appointments.",
       "tags": ["agentified-website", "repair", "reuse"],
       "sample_queries": [
         "My washing machine is leaking. What should I check safely?",
+        "A repair quote is $145 and a comparable washer costs $520. Is repair worth considering?",
         "Compare the appliance and cooling repair services.",
         "Reserve the washing machine diagnostic kit for the first available date.",
         "Book an appliance diagnostic next Thursday at 11:30 for Sam Lee.",
@@ -63,6 +64,7 @@
     "agentTools": [
       "get_repair_hub_state",
       "run_diagnostic",
+      "assess_repair_value",
       "reserve_tool",
       "book_diagnostic",
       "look_up_booking",

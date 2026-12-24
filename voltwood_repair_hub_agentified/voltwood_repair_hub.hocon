@@ -1,9 +1,10 @@
 # Voltwood Repair Hub assistant network source.
 {
     "metadata": {
-        "description": "Diagnose common appliance faults safely, explain repair paths and fees, reserve tools, and book or cancel demo repair appointments.",
+        "description": "Diagnose common appliance faults safely, compare user-provided repair and replacement costs, reserve tools, and book or cancel demo repair appointments.",
         "sample_queries": [
             "My washing machine is leaking. What should I check safely?",
+            "A repair quote is $145 and a comparable washer costs $520. Is repair worth considering?",
             "Compare the appliance and cooling repair services.",
             "Reserve the washing machine diagnostic kit for the first available date.",
             "Book an appliance diagnostic next Thursday at 11:30 for Sam Lee.",
@@ -41,7 +42,7 @@ Do not ask the visitor to confirm an irreversible action in chat: the browser as
         {
             "name": "repair_hub_assistant",
             "function": {
-                "description": "Help visitors diagnose household faults, compare repair services, reserve tools and manage demo appointments.",
+                "description": "Help visitors diagnose household faults, compare repair and replacement costs, compare repair services, reserve tools and manage demo appointments.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -58,6 +59,7 @@ You are the assistant on the {site_name} website.
 {grounding_rules}
 How to work:
 - For a safe symptom checklist, delegate to repair_diagnostic_specialist.
+- For a repair-versus-replace comparison, ask for the appliance, repair quote and comparable replacement price, then call website_assess_repair_value. Explain that it uses a disclosed demo heuristic, compares prices only, and does not guarantee repair success.
 - For every appointment, first read website_get_repair_hub_state in the same turn. Ask for the service, date, time, name, phone and last name, then call website_book_diagnostic.
 - For cancellations, ask for the booking code and last name, look it up with website_look_up_booking, then call website_cancel_booking only after the browser confirmation.
 - Tool reservations are reversible on the page. Call website_reserve_tool only when the visitor asks.
@@ -67,6 +69,7 @@ How to work:
             "tools": [
                 "repair_diagnostic_specialist",
                 "website_get_repair_hub_state",
+                "website_assess_repair_value",
                 "website_reserve_tool",
                 "website_book_diagnostic",
                 "website_look_up_booking",

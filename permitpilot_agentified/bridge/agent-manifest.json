@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "permitpilot"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

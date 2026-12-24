@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="PermitPilot helps Netherlands small businesses organize source-linked permit and approval questions before they apply.">
+    <title>PermitPilot | Open with a plan</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="PermitPilot home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>PermitPilot<small>Small business, clearer steps.</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#planner">Build a plan</a>
+        <a href="#sources">Official sources</a>
+        <a href="#language-help">Dutch-English help</a>
+        <a href="#assistant">Ask PermitPilot</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">The Netherlands · Small business launch desk</p>
+          <h1>Get clear on the steps before you sign the lease.</h1>
+          <p class="hero-intro">Turn your project scope into a practical, source-linked checklist for KVK registration, local rules and location-specific environment checks. Keep the decisions yours; let PermitPilot organize the homework.</p>
+          <a class="button-link" href="#planner">Map my project <span aria-hidden="true">-&gt;</span></a>
+          <p class="scope-note"><strong>Demo coverage:</strong> National starting points plus municipality-specific checks. No address lookup, legal advice, permit determination or application submission.</p>
+        </div>
+        <aside class="hero-card" aria-label="PermitPilot principles">
+          <div class="orbit" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
+          <p class="eyebrow">A better first meeting</p>
+          <h2>Bring questions, not guesswork.</h2>
+          <ul>
+            <li>Official Dutch government links attached to each step</li>
+            <li>Conditional work clearly labeled</li>
+            <li>Human review before anything is saved</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="trust-strip" aria-label="How the guidance works">
+        <div><strong>01</strong><span>Describe the project</span></div>
+        <div><strong>02</strong><span>Check official sources</span></div>
+        <div><strong>03</strong><span>Build a reviewable plan</span></div>
+      </section>
+
+      <section id="planner" class="planner-section" aria-labelledby="planner-heading">
+        <div class="section-heading">
+          <p class="eyebrow">Your project, mapped</p>
+          <h2 id="planner-heading">Start with what is changing.</h2>
+          <p>Permit steps depend on the exact property and scope. Tell us what you know; unknowns become questions to verify, not assumptions.</p>
+        </div>
+
+        <div class="planner-grid">
+          <form id="project-form" class="project-form">
+            <label for="project-name">Project name <span class="optional">(optional)</span></label>
+            <input id="project-name" maxlength="80" placeholder="e.g. Alder Street Studio">
+
+            <label for="project-type">Business type</label>
+            <select id="project-type" required>
+              <option value="">Choose a project type</option>
+              <option value="retail">Retail shop</option>
+              <option value="professional">Professional services</option>
+              <option value="hospitality">Hospitality business</option>
+              <option value="other">Other small business</option>
+            </select>
+
+            <label for="municipality">Municipality (gemeente)</label>
+            <input id="municipality" maxlength="100" required placeholder="e.g. Utrecht">
+
+            <fieldset>
+              <legend>What activities might apply?</legend>
+              <label class="check-row"><input id="physical-work" type="checkbox"><span>Building, renovating or making physical changes</span></label>
+              <label class="check-row"><input id="change-of-use" type="checkbox"><span>Changing the use of an existing location</span></label>
+              <label class="check-row"><input id="environmental-activity" type="checkbox"><span>Carrying out an activity that may affect the environment</span></label>
+              <label class="check-row"><input id="new-sign" type="checkbox"><span>Placing or changing advertising/signage</span></label>
+              <label class="check-row"><input id="public-space-use" type="checkbox"><span>Using public space (e.g. terrace, stall or pavement display)</span></label>
+              <label class="check-row"><input id="serves-alcohol" type="checkbox"><span>Selling or serving alcohol</span></label>
+            </fieldset>
+            <p class="form-hint">Not sure? Leave it unchecked and use the checklist to find the right official check. This demo does not collect your address; enter it directly in Omgevingsloket when checking a location.</p>
+            <button type="submit">Build my source-linked plan</button>
+          </form>
+
+          <div class="plan-panel" aria-labelledby="plan-heading">
+            <div class="plan-panel-heading">
+              <p class="eyebrow">Your PermitPilot plan</p>
+              <h3 id="plan-heading">A checklist that shows its work.</h3>
+              <p>We do not decide which permits you need. We show what to verify, why it may apply, and where Dutch authorities explain it.</p>
+            </div>
+            <div id="project-result" class="plan-result" aria-live="polite">
+              <div class="empty-state">
+                <span aria-hidden="true">01</span>
+                <p>Choose your project scope to create a first-pass checklist.</p>
+              </div>
+            </div>
+            <button type="button" id="save-project-plan" class="button-secondary" hidden>Save this plan in this tab</button>
+            <button type="button" id="draft-municipality-email" class="button-secondary" hidden>Draft questions for my gemeente</button>
+            <section id="municipality-email-draft" class="email-draft" aria-labelledby="municipality-email-heading" hidden>
+              <h3 id="municipality-email-heading">Review your email draft</h3>
+              <p>The draft is not sent. Check the recipient on the municipality's official website, add the exact location if relevant, and edit the message before sending.</p>
+              <label for="municipality-email-subject">Subject</label>
+              <input id="municipality-email-subject" maxlength="200">
+              <label for="municipality-email-body">Message</label>
+              <textarea id="municipality-email-body" rows="16"></textarea>
+              <button type="button" id="copy-municipality-email" class="button-secondary">Copy draft</button>
+              <p id="municipality-email-status" class="status-line" role="status" aria-live="polite"></p>
+            </section>
+            <button type="button" id="print-project-plan" class="button-secondary" hidden>Print / save as PDF</button>
+            <button type="button" id="copy-project-summary" class="button-secondary" hidden>Copy shareable summary</button>
+            <section id="project-summary-preview" class="email-draft" aria-labelledby="project-summary-heading" hidden>
+              <h3 id="project-summary-heading">Shareable summary preview</h3>
+              <p>Review the project name and municipality before sharing. The summary includes topic-grouped checks, open questions and official source links; it does not include an address.</p>
+              <label for="project-summary-text">Summary</label>
+              <textarea id="project-summary-text" rows="14" readonly></textarea>
+              <p id="project-export-status" class="status-line" role="status" aria-live="polite"></p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="saved" class="saved-section" aria-labelledby="saved-heading">
+        <div class="section-heading compact">
+          <p class="eyebrow">Your workspace</p>
+          <h2 id="saved-heading">Saved project plans</h2>
+        </div>
+        <div id="saved-projects" class="saved-projects"></div>
+        <p id="saved-project-status" class="status-line" role="status"></p>
+      </section>
+
+      <section id="sources" class="sources-section" aria-labelledby="sources-heading">
+        <div class="section-heading">
+          <p class="eyebrow">Grounded, not guessed</p>
+          <h2 id="sources-heading">Start with the authority.</h2>
+          <p>PermitPilot links to official Dutch sources and summarizes their scope. Always check the current source for the decision on your project.</p>
+        </div>
+        <div id="source-list" class="source-grid"></div>
+      </section>
+
+      <section id="language-help" class="sources-section" aria-labelledby="language-help-heading">
+        <div class="section-heading">
+          <p class="eyebrow">Dutch-English plain-language help</p>
+          <h2 id="language-help-heading">Understand the Dutch terms behind your checks.</h2>
+          <p>These concise explanations link back to official sources. They are a starting point, not a legal translation or permit decision.</p>
+        </div>
+        <div id="dutch-term-list" class="source-grid"></div>
+        <div class="letter-help-note">
+          <h3>Have a Dutch letter or notice?</h3>
+          <p>Copy only the relevant passage into <a href="#assistant">Ask PermitPilot</a> and ask for a plain-English explanation. Redact names, addresses, case numbers and other personal details first. The assistant can summarize what the text explicitly says and link related official guidance; it cannot verify the letter or determine your legal position.</p>
+        </div>
+      </section>
+
+      <section class="boundary-note">
+        <div class="boundary-icon" aria-hidden="true">!</div>
+        <div>
+          <h2>PermitPilot prepares questions. It does not grant permission.</h2>
+          <p>Requirements can depend on the exact address, prior approved use, building conditions, project plans, municipality and current rules. This demo does not perform a location check or comprehensively cover sector-specific requirements such as food safety, alcohol eligibility, fire safety or professional licences. Confirm details with the responsible authorities before committing to a lease or construction.</p>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant-section" aria-labelledby="assistant-heading">
+        <div class="section-heading">
+          <p class="eyebrow">Your agentic project desk</p>
+          <h2 id="assistant-heading">Ask PermitPilot to connect the dots.</h2>
+          <p>Ask what to verify, request a source-linked plan, draft questions for your gemeente, or explain a redacted Dutch letter in plain English. The assistant uses the same checklist rules and Dutch source catalog shown on this page; it never sends the email.</p>
+        </div>
+        <div class="assistant-disclosure">Your prompt and any details you share are sent to the AI provider selected in settings. Avoid private or sensitive information. Saved plans stay in page memory and clear when this tab is refreshed.</div>
+        <p id="assistant-status" class="status-line" role="status">Connecting the assistant. The project planner works without AI setup.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <article id="printable-project-plan" class="printable-plan" aria-hidden="true" hidden></article>
+
+    <footer class="site-footer">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">P</span><span>PermitPilot<small>Netherlands demo jurisdiction</small></span></a>
+      <p>Independent planning aid. Not affiliated with Dutch government agencies. Verify current requirements with official sources.</p>
+      <a href="#top">Back to top</a>
+    </footer>
+  </body>
+</html>

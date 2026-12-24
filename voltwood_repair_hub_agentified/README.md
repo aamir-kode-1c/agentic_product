@@ -1,10 +1,11 @@
 # Voltwood Repair Hub
 
-Voltwood Repair Hub is an agentified repair and reuse website built for the worldwide agentic web. It combines a usable household-repair interface with an embedded AI assistant that can diagnose common symptoms safely, compare repair services, reserve repair tools, and manage demo appointments.
+Voltwood Repair Hub is an agentified repair and reuse website built for the worldwide agentic web. Its hackathon use case is a circularity concierge: it helps households decide whether a repair is worth exploring before replacing an appliance, then connects that decision to safe diagnostics, local services, tool reservations and appointments.
 
 The project demonstrates:
 
 - grounded agent responses from the site's own data;
+- a transparent repair-versus-replace comparison based on the visitor's own prices;
 - browser-based site actions rather than a separate application backend;
 - reversible and irreversible actions;
 - visitor consent before appointments and cancellations;
@@ -19,7 +20,7 @@ Watch the 21-second project walkthrough:
 - [MP4 demo](./assets/voltwood_repair_hub_demo.mp4)
 - [WebM demo](./assets/voltwood_repair_hub_demo.webm)
 
-The walkthrough shows the Voltwood overview, safe repair diagnosis, repair services, demo booking, and embedded assistant setup.
+The walkthrough shows the Voltwood overview, safe repair diagnosis, repair services, demo booking, and embedded assistant setup. The repair-value comparison is a new interactive demo feature.
 
 This is a demonstration project. It does not provide real technical advice, real repairs, payment, or permanent booking storage.
 
@@ -37,6 +38,12 @@ Visitors can select:
 - urgency.
 
 The assistant provides a safety warning and a short, non-invasive checklist. It recommends a supported service but does not claim to identify or repair the exact fault remotely.
+
+### Circularity check
+
+Enter a repair quote and a comparable replacement price to see their ratio, price difference, and a clear next-step suggestion. The demo heuristic suggests repair-first at 40% or less of replacement cost, comparing options up to 65%, and considering replacement above that. The agent uses the same calculator and explains the rule.
+
+This is a decision aid, not a repair quote or guarantee. It compares only the supplied prices and does not account for repair lifespan, warranty, energy use, installation, parts, or personal priorities. It does not claim a carbon saving; avoiding a replacement is only a possibility if the repair succeeds.
 
 ### Repair services
 
@@ -93,6 +100,7 @@ The assistant exposes these page tools:
 |---|---|---|
 | `website_get_repair_hub_state` | Read | Catalog, availability, bookings, loans and page facts |
 | `website_run_diagnostic` | Read | Grounded symptom checklist |
+| `website_assess_repair_value` | Read | Compare visitor-provided repair and replacement prices with the disclosed demo heuristic |
 | `website_reserve_tool` | Write | Reserve a demo tool |
 | `website_book_diagnostic` | Irreversible | Book a diagnostic |
 | `website_look_up_booking` | Read | Find a booking |
@@ -148,10 +156,7 @@ The demo uses plain HTML, CSS, and JavaScript modules.
 From the repository root:
 
 ```shell
-node skills/agentify-website/scripts/serve_site.mjs \
-  examples/voltwood_repair_hub_agentified \
-  --port 8084 \
-  --open-as 127.0.0.1
+node server.js
 ```
 
 Open:
@@ -213,15 +218,17 @@ Do not paste an API key into chat messages or source files.
 
 1. Select an appliance and symptom.
 2. Review the suggested safety checklist.
-3. Compare repair services.
-4. Select a date and time.
-5. Enter a name and phone number.
-6. Confirm the booking dialog.
-7. Look up or cancel the booking using its code and last name.
+3. Compare a repair quote with a comparable replacement price.
+4. Compare repair services.
+5. Select a date and time.
+6. Enter a name and phone number.
+7. Confirm the booking dialog.
+8. Look up or cancel the booking using its code and last name.
 
 Example assistant prompts:
 
 - “My washing machine is leaking. What should I check safely?”
+- “A repair quote is $145 and a comparable washer costs $520. Is repair worth considering?”
 - “Compare the appliance and cooling repair services.”
 - “Reserve the washing machine diagnostic kit for the first available date.”
 - “Book an appliance diagnostic next Thursday at 11:30.”
@@ -253,12 +260,13 @@ Do not edit generated network or discovery files directly. Change `.hocon` or `a
 Run the Voltwood test suite:
 
 ```shell
-node --test "examples/voltwood_repair_hub_agentified/tests/*.test.mjs"
+node --test "voltwood_repair_hub_agentified/tests/*.test.mjs"
 ```
 
 The tests cover:
 
 - safe diagnostic checklists;
+- repair-versus-replace thresholds, service recommendations and invalid input;
 - grounded service recommendations;
 - availability and stale-version checks;
 - demo booking, lookup, and cancellation;

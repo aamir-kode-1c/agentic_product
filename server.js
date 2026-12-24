@@ -7,7 +7,7 @@
  * for the agent runtime to function correctly.
  * 
  * Usage:
- *   node server.js [--port PORT] [--host HOST]
+ *   node server.js [--site voltwood|permitpilot] [--port PORT] [--host HOST]
  * 
  * Environment variables:
  *   PORT (default: 8084)
@@ -24,11 +24,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Configuration
 const PORT = parseInt(process.env.PORT || '8084');
 const HOST = process.env.HOST || '0.0.0.0';
-const SERVE_DIR = path.join(__dirname, 'voltwood_repair_hub_agentified');
+const SITES = {
+  voltwood: {
+    name: 'Voltwood Repair Hub',
+    directory: path.join(__dirname, 'voltwood_repair_hub_agentified'),
+  },
+  permitpilot: {
+    name: 'PermitPilot',
+    directory: path.join(__dirname, 'permitpilot_agentified'),
+  },
+};
 
 // Parse command line arguments
 let host = HOST;
 let port = PORT;
+let site = 'voltwood';
 
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--port') {
@@ -37,8 +47,16 @@ for (let i = 2; i < process.argv.length; i++) {
   } else if (process.argv[i] === '--host') {
     host = process.argv[i + 1];
     i++;
+  } else if (process.argv[i] === '--site') {
+    site = process.argv[i + 1];
+    i++;
   }
 }
+if (!Object.hasOwn(SITES, site)) {
+  console.error(`Unknown site "${site}". Choose voltwood or permitpilot.`);
+  process.exit(1);
+}
+const SERVE_DIR = SITES[site].directory;
 
 // CORS headers for agent runtime
 const CORS_HEADERS = {
@@ -81,7 +99,8 @@ const server = http.createServer((req, res) => {
   });
 
   // Determine file path
-  let filePath = path.join(SERVE_DIR, req.url === '/' ? 'index.html' : req.url);
+  const pathname = new URL(req.url, 'http://localhost').pathname;
+  const filePath = path.join(SERVE_DIR, pathname === '/' ? 'index.html' : pathname);
   
   // Security: prevent directory traversal
   const resolvedPath = path.resolve(filePath);
@@ -118,13 +137,13 @@ const server = http.createServer((req, res) => {
 
 server.listen(port, host, () => {
   console.log('\n╔════════════════════════════════════════╗');
-  console.log('║   Voltwood Repair Hub - Server Ready   ║');
+  console.log(`║   ${SITES[site].name.padEnd(36)} ║`);
   console.log('╚════════════════════════════════════════╝\n');
   console.log(`📍 Server Address: http://${host}:${port}/`);
   console.log(`📍 Local Access:   http://127.0.0.1:${port}/`);
   console.log(`📁 Serving:        ${SERVE_DIR}\n`);
   console.log('✅ CORS headers enabled for agent runtime');
-  console.log('✅ Ready to use the Voltwood Repair Hub\n');
+  console.log(`✅ Ready to use ${SITES[site].name}\n`);
   console.log('Open in your browser: http://127.0.0.1:' + port);
   console.log('Press Ctrl+C to stop the server\n');
 });

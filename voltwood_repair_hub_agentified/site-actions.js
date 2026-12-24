@@ -5,6 +5,7 @@ class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.readStateAction());
     actions.register(SiteActions.diagnoseAction());
+    actions.register(SiteActions.assessRepairValueAction());
     actions.register(SiteActions.reserveToolAction());
     actions.register(SiteActions.bookAction());
     actions.register(SiteActions.lookUpAction());
@@ -37,6 +38,25 @@ class SiteActions {
         },
       },
       execute: (args) => App.page.diagnose(args),
+    };
+  }
+
+  static assessRepairValueAction() {
+    return {
+      name: "assess_repair_value",
+      description: "Compare a visitor-provided repair quote with a comparable replacement price using Voltwood's clearly disclosed demo heuristic. Does not estimate repair costs or guarantee repair success.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["appliance", "repairQuote", "replacementPrice"],
+        properties: {
+          appliance: { type: "string", enum: ["washing-machine", "dishwasher", "refrigerator", "small-appliance"] },
+          repairQuote: { type: "number", minimum: 0.01, maximum: 100000 },
+          replacementPrice: { type: "number", minimum: 0.01, maximum: 100000 },
+        },
+      },
+      execute: (args) => App.page.assessRepairValue(args),
     };
   }
 

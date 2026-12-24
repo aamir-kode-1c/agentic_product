@@ -65,6 +65,32 @@
         </div>
       </section>
 
+      <section id="repair-value" class="panel-grid" aria-labelledby="repair-value-heading">
+        <div>
+          <p class="eyebrow">The circularity check</p>
+          <h2 id="repair-value-heading">Repair it, or replace it?</h2>
+          <p>Compare a repair quote with the price of a replacement. Voltwood uses your numbers, not a guessed repair cost.</p>
+          <form id="value-assessment-form">
+            <label for="value-appliance">Appliance</label>
+            <select id="value-appliance" required>
+              <option value="">Choose an item</option>
+              <option value="washing-machine">Washing machine</option>
+              <option value="dishwasher">Dishwasher</option>
+              <option value="refrigerator">Refrigerator</option>
+              <option value="small-appliance">Small appliance</option>
+            </select>
+            <label for="repair-quote">Repair quote ($)</label>
+            <input id="repair-quote" type="number" min="0.01" max="100000" step="0.01" placeholder="e.g. 145" required>
+            <label for="replacement-price">Comparable replacement price ($)</label>
+            <input id="replacement-price" type="number" min="0.01" max="100000" step="0.01" placeholder="e.g. 520" required>
+            <button type="submit">Compare my options</button>
+          </form>
+        </div>
+        <div id="value-assessment-result" class="result-card" tabindex="-1" aria-live="polite">
+          <p class="muted">Your repair-versus-replace comparison will appear here.</p>
+        </div>
+      </section>
+
       <section id="services" aria-labelledby="services-heading">
         <h2 id="services-heading">Repair services</h2>
         <div id="service-list" class="service-list"></div>

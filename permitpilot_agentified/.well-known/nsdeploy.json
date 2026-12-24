@@ -1,0 +1,15 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "permitpilot",
+      "front_man": "permitpilot_assistant",
+      "aliases": ["permitpilot", "permitpilot_assistant"],
+      "url": "permitpilot"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

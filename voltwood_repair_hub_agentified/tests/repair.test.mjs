@@ -23,6 +23,62 @@ test("diagnostic gives a grounded checklist and repair recommendation", () => {
   assert.match(result.safety, /power/i);
 });
 
+test("repair value comparison applies its disclosed thresholds to visitor prices", () => {
+  const repairFirst = App.page.assessRepairValue({
+    appliance: "washing-machine",
+    repairQuote: 200,
+    replacementPrice: 500,
+  });
+  assert.equal(repairFirst.ok, true);
+  assert.equal(repairFirst.recommendation, "repair-first");
+  assert.equal(repairFirst.repairCostSharePercent, 40);
+  assert.equal(repairFirst.priceDifference, 300);
+  assert.equal(repairFirst.recommendedServiceId, "appliance-diagnostic");
+  assert.match(repairFirst.caveat, /lifespan/i);
+
+  const compareOptions = App.page.assessRepairValue({
+    appliance: "refrigerator",
+    repairQuote: 325,
+    replacementPrice: 500,
+  });
+  assert.equal(compareOptions.repairCostSharePercent, 65);
+  assert.equal(compareOptions.recommendation, "compare-options");
+  assert.equal(compareOptions.recommendedServiceId, "cooling-repair");
+
+  const aboveCompareThreshold = App.page.assessRepairValue({
+    appliance: "refrigerator",
+    repairQuote: 325.01,
+    replacementPrice: 500,
+  });
+  assert.equal(aboveCompareThreshold.recommendation, "replacement-consideration");
+
+  const replacement = App.page.assessRepairValue({
+    appliance: "dishwasher",
+    repairQuote: 400,
+    replacementPrice: 500,
+  });
+  assert.equal(replacement.recommendation, "replacement-consideration");
+  assert.equal(replacement.priceDifference, 100);
+});
+
+test("repair value comparison rejects unsupported appliances and invalid prices", () => {
+  assert.equal(App.page.assessRepairValue({
+    appliance: "gas-boiler",
+    repairQuote: 100,
+    replacementPrice: 500,
+  }).ok, false);
+  assert.equal(App.page.assessRepairValue({
+    appliance: "dishwasher",
+    repairQuote: 0.009,
+    replacementPrice: 500,
+  }).field, "repairQuote");
+  assert.equal(App.page.assessRepairValue({
+    appliance: "dishwasher",
+    repairQuote: 100,
+    replacementPrice: Infinity,
+  }).field, "replacementPrice");
+});
+
 test("booking validates availability and the page version", () => {
   const state = App.page.getState();
   const date = state.availability[0].date;
@@ -92,6 +148,8 @@ test("network and manifest agree and the action module registers all tools", asy
     manifest.networks[0].sample_queries,
     network.metadata.sample_queries,
   );
+  assert.ok(manifest.actions.agentTools.includes("assess_repair_value"));
+  assert.ok(network.tools.some((tool) => tool.name === "website_assess_repair_value"));
 
   const names = [];
   await registerActions({
@@ -100,6 +158,7 @@ test("network and manifest agree and the action module registers all tools", asy
   assert.deepEqual(names, [
     "get_repair_hub_state",
     "run_diagnostic",
+    "assess_repair_value",
     "reserve_tool",
     "book_diagnostic",
     "look_up_booking",

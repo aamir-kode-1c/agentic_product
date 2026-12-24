@@ -102,6 +102,41 @@ class RepairPage {
     return result;
   }
 
+  assessRepairValue(details) {
+    const supportedAppliances = ["washing-machine", "dishwasher", "refrigerator", "small-appliance"];
+    if (!supportedAppliances.includes(details.appliance)) {
+      return { ok: false, reason: "Choose a supported appliance.", field: "appliance" };
+    }
+    if (typeof details.repairQuote !== "number" || !Number.isFinite(details.repairQuote) || details.repairQuote < 0.01 || details.repairQuote > 100000) {
+      return { ok: false, reason: "Enter a repair quote between $0.01 and $100,000.", field: "repairQuote" };
+    }
+    if (typeof details.replacementPrice !== "number" || !Number.isFinite(details.replacementPrice) || details.replacementPrice < 0.01 || details.replacementPrice > 100000) {
+      return { ok: false, reason: "Enter a replacement price between $0.01 and $100,000.", field: "replacementPrice" };
+    }
+
+    const repairQuote = Math.round(details.repairQuote * 100) / 100;
+    const replacementPrice = Math.round(details.replacementPrice * 100) / 100;
+    const repairCostShare = repairQuote / replacementPrice;
+    const recommendation = repairCostShare <= 0.4
+      ? "repair-first"
+      : repairCostShare <= 0.65
+        ? "compare-options"
+        : "replacement-consideration";
+
+    return {
+      ok: true,
+      appliance: details.appliance,
+      repairQuote,
+      replacementPrice,
+      repairCostSharePercent: Math.round(repairCostShare * 1000) / 10,
+      priceDifference: Math.round((replacementPrice - repairQuote) * 100) / 100,
+      recommendation,
+      recommendedServiceId: details.appliance === "refrigerator" ? "cooling-repair" : "appliance-diagnostic",
+      rule: "Voltwood demo heuristic: repair-first at 40% or less of replacement price; compare options up to 65%; otherwise consider replacement.",
+      caveat: "This compares the supplied prices only. It does not account for repair lifespan, warranty, energy use, installation, parts, or personal priorities.",
+    };
+  }
+
   checkBooking(details) {
     if (!details.serviceId || !this.services.some((service) => service.id === details.serviceId)) {
       return { ok: false, reason: "Choose one of the listed repair services.", field: "serviceId" };
@@ -243,6 +278,38 @@ document.addEventListener("DOMContentLoaded", () => {
       <h3>Safe checklist</h3>
       <ul>${result.checklist.map((item) => `<li>${item}</li>`).join("")}</ul>
       <p class="muted">${result.safety}</p>`;
+  });
+
+  document.querySelector("#value-assessment-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const result = App.page.assessRepairValue({
+      appliance: document.querySelector("#value-appliance").value,
+      repairQuote: document.querySelector("#repair-quote").valueAsNumber,
+      replacementPrice: document.querySelector("#replacement-price").valueAsNumber,
+    });
+    const output = document.querySelector("#value-assessment-result");
+    if (!result.ok) {
+      output.textContent = result.reason;
+      return;
+    }
+
+    const recommendation = {
+      "repair-first": "Repair looks financially promising",
+      "compare-options": "Get one more perspective",
+      "replacement-consideration": "Compare replacement carefully",
+    }[result.recommendation];
+    const difference = result.priceDifference >= 0
+      ? `$${result.priceDifference.toFixed(2)} less than replacement`
+      : `$${Math.abs(result.priceDifference).toFixed(2)} more than replacement`;
+    output.innerHTML = `
+      <p class="tag">Voltwood demo estimate</p>
+      <h3>${recommendation}</h3>
+      <p>Your repair quote is <strong>${result.repairCostSharePercent}%</strong> of the replacement price.</p>
+      <p><strong>${difference}</strong> based on the numbers you entered.</p>
+      <p>${result.rule}</p>
+      <p class="muted">${result.caveat}</p>
+      <p>If you choose repair and it succeeds, you may avoid replacing one appliance. This is a scenario, not a guaranteed outcome.</p>
+      <a href="#services">Explore repair services</a>`;
   });
 
   document.querySelector("#booking-form").addEventListener("submit", (event) => {
