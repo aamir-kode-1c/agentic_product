@@ -8,4 +8,4 @@ Run locally from the repository root:
 node server.js --port 8086
 ```
 
-Open `http://127.0.0.1:8086/`. GitHub Pages deploys PermitPilot at the repository's Pages root.
+Open `http://127.0.0.1:8086/`. The GitHub Pages root opens PermitPilot; the app is also available directly at `/permitpilot_agentified/`.
