@@ -4,6 +4,12 @@ PermitPilot is a source-linked, agentic planning assistant for small businesses 
 
 PermitPilot is a planning aid, not a government service, legal adviser, permit checker, or application portal. Its role is to organize the work and link to official sources—not to decide whether a business may operate or which permit is legally required.
 
+## What it does
+
+PermitPilot turns a business type, municipality, and selected project activities into a conditional, source-linked planning checklist. It helps visitors identify registration, local-regulation, environment-plan, permit, notification, and sector-specific checks without making the permit decision for them.
+
+The app also provides Dutch-to-English term explanations, drafts questions for the responsible municipality, saves plans in the browser, and exports shareable summaries or print-ready plans. All guidance remains subject to official confirmation.
+
 ## Why it exists
 
 Small-business permit questions are split between national guidance, municipality-specific rules, location-specific environment plans, and sector-specific requirements. Founders often need to figure out which authority or official tool to ask before they can make progress.
