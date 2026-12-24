@@ -132,13 +132,16 @@ Tests do not call a live language model or official government services.
 
 ## Deployment
 
-The repository's GitHub Pages workflow runs the Voltwood and PermitPilot test suites before deployment. It publishes Voltwood at the site root and PermitPilot under `/permitpilot_agentified/`.
-
-The local development server can also serve either product:
+The repository's GitHub Pages workflow runs the PermitPilot test suite and publishes the contents of `permitpilot_agentified/` at the Pages site root. For this public repository, the site URL is:
 
 ```shell
-node server.js --site voltwood --port 8084
-node server.js --site permitpilot --port 8086
+https://aamir-kode-1c.github.io/agentic_product/
+```
+
+The workflow can be started by a push to `main` or manually from the repository's Actions tab. The local development server serves PermitPilot:
+
+```shell
+node server.js --port 8086
 ```
 
 ## Project layout

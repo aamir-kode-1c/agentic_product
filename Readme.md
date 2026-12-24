@@ -1,18 +1,11 @@
-# Agentic product demos
+# PermitPilot
 
-This repository contains two browser-based agentic products:
+PermitPilot is a source-linked agentic planning assistant for small businesses in the Netherlands. See the [full project guide](./permitpilot_agentified/README.md) for features, official sources, architecture, privacy boundaries, setup, tests, and deployment details.
 
-- [Voltwood Repair Hub](./voltwood_repair_hub_agentified/README.md) — household repair and reuse.
-- [PermitPilot](./permitpilot_agentified/README.md) — Netherlands small-business permit planning with municipality-specific checks.
-
-Run Voltwood from the repository root:
+Run locally from the repository root:
 
 ```shell
-node server.js
+node server.js --port 8086
 ```
 
-Run PermitPilot:
-
-```shell
-node server.js --site permitpilot --port 8086
-```
+Open `http://127.0.0.1:8086/`. GitHub Pages deploys PermitPilot at the repository's Pages root.

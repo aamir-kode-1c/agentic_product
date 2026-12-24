@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 
 /**
- * Voltwood Repair Hub - HTTP Server with CORS Support
+ * PermitPilot - HTTP Server with CORS Support
  * 
- * Serves the static Voltwood Repair Hub application with proper CORS headers
- * for the agent runtime to function correctly.
+ * Serves the PermitPilot application with CORS headers for its browser agent.
  * 
  * Usage:
- *   node server.js [--site voltwood|permitpilot] [--port PORT] [--host HOST]
+ *   node server.js [--port PORT] [--host HOST]
  * 
  * Environment variables:
  *   PORT (default: 8084)
@@ -25,10 +24,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = parseInt(process.env.PORT || '8084');
 const HOST = process.env.HOST || '0.0.0.0';
 const SITES = {
-  voltwood: {
-    name: 'Voltwood Repair Hub',
-    directory: path.join(__dirname, 'voltwood_repair_hub_agentified'),
-  },
   permitpilot: {
     name: 'PermitPilot',
     directory: path.join(__dirname, 'permitpilot_agentified'),
@@ -38,7 +33,7 @@ const SITES = {
 // Parse command line arguments
 let host = HOST;
 let port = PORT;
-let site = 'voltwood';
+let site = 'permitpilot';
 
 for (let i = 2; i < process.argv.length; i++) {
   if (process.argv[i] === '--port') {
@@ -53,7 +48,7 @@ for (let i = 2; i < process.argv.length; i++) {
   }
 }
 if (!Object.hasOwn(SITES, site)) {
-  console.error(`Unknown site "${site}". Choose voltwood or permitpilot.`);
+  console.error(`Unknown site "${site}". Choose permitpilot.`);
   process.exit(1);
 }
 const SERVE_DIR = SITES[site].directory;
